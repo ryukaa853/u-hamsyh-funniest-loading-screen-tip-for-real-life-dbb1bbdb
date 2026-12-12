@@ -46,6 +46,24 @@ function validateLine(line: string): void {
   if (words > 25) {
     throw new Error(`entry line must be at most 25 words, got ${words}`);
   }
+  // Brief asks for one sentence: exactly one sentence-ending mark, and
+  // it must be the final character. Semicolons and commas are fine —
+  // they keep the turn inside the single sentence instead of splitting it.
+  if (/ {2,}/.test(line)) {
+    throw new Error("entry line must not contain double spaces");
+  }
+  // Plain ASCII only: smart quotes or em-dashes pasted from a draft
+  // would change the byte count and can render as mojibake in the
+  // grader, so reject anything outside printable ASCII.
+  if (/[^\x20-\x7E]/.test(line)) {
+    throw new Error("entry line must be printable ASCII only");
+  }
+  const terminators = line.match(/[.!?]/g) ?? [];
+  if (terminators.length !== 1 || !/[.!?]$/.test(line)) {
+    throw new Error(
+      `entry line must be one sentence ending in . ! or ?, got ${terminators.length} terminators`,
+    );
+  }
 }
 
 validateLine(LINE);
